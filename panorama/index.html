@@ -112,6 +112,7 @@ input:hover,select:hover{border-color:#829cc0}
 .stat.zerado .stat-number{color:#8a94a0}
 .stat-label{font-size:13.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat-number{font-size:25px;letter-spacing:-.4px;font-weight:650;color:var(--navy);line-height:1.2;margin-top:3px}
+.stat.sem-total .stat-number{font-size:17px;letter-spacing:0}
 .stat-tooltip{display:none;position:absolute;z-index:30;top:100%;left:50%;transform:translateX(calc(-50% + var(--desloc-tooltip,0px)));margin-top:8px;width:300px;max-width:min(82vw,340px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 20px 50px #071d4130;padding:16px;text-align:left;font-size:12.5px;line-height:1.55;color:#263448}
 /* Tooltip só em dispositivo com hover real (mouse) ou via foco de teclado —
    em touch o hover "gruda" após o toque e brigava com o clique que abre o
@@ -505,6 +506,7 @@ body[data-aps-layout="portal"] dialog.painel-dialog{position:fixed;inset:0;margi
     Object.defineProperty(doc,'addEventListener',{configurable:true,writable:true,value:function(type,listener,options){state.externalListeners.push({target:this,type,listener,options});return add.call(this,type,listener,options)}});
     try { state.component = new core.BRSelect('br-select', state.host); }
     finally { if (ownAdd) Object.defineProperty(doc,'addEventListener',ownAdd); else delete doc.addEventListener; }
+    state.host.querySelector('.br-input[role="combobox"]')?.setAttribute('aria-label',state.label);
     input.value = search === null ? selected?.label || '' : search;
     state.host.onchange = null;
     if (state.onChange) state.host.removeEventListener('onChange', state.onChange);
@@ -1192,6 +1194,20 @@ async function iniciar() {
   ESTADO.dados = json.municipios;
   ESTADO.campos = json.campos;
   json.campos.forEach((nome, i) => { ESTADO.idx[nome] = i; });
+  if (json.metadata.eap_equidade_qualidade_por_ch) {
+    const cardEap = CARDS.find(card => card.chave === "eap");
+    cardEap.detalhe.push(["Equidade 20h", "eap_equidade_20h", "r"], ["Equidade 30h", "eap_equidade_30h", "r"],
+      ["Qualidade 20h", "eap_qualidade_20h", "r"], ["Qualidade 30h", "eap_qualidade_30h", "r"]);
+    cardEap.desc += " Equidade e Qualidade detalhadas por carga horária; Vínculo apresentado somente pelo total oficial.";
+  }
+  if (json.metadata.eapp_modelo === "integral") {
+    const cardEapp = CARDS.find(card => card.chave === "eapp");
+    cardEapp.detalhe = json.metadata.eapp_campos;
+    cardEapp.colunasTabela = ["Modalidade / campo", "Quantidade ou valor"];
+    cardEapp.semTotal = true;
+    cardEapp.tooltip = [["total", "Pagamento total", "eapp_valor_total", "r"]];
+    cardEapp.desc += " Os quantitativos são apresentados por modalidade e esfera de gestão, sem soma geral de equipes.";
+  }
 
   document.getElementById("txt-parcela").textContent = json.metadata.parcela || "—";
 
@@ -1459,14 +1475,14 @@ const LINHAS_MOSAICO = [
 function montarCardMosaico(card, linhas) {
   const total = valorCard(card, linhas);
   const div = document.createElement("div");
-  div.className = "stat br-card " + (total > 0 ? "tem-dado" : "zerado");
+  div.className = "stat br-card " + (card.semTotal || total > 0 ? "tem-dado" : "zerado") + (card.semTotal ? " sem-total" : "");
   div.dataset.chave = card.chave;
   // Card clicável também pelo teclado (Enter/Espaço abre o modal de detalhes)
   div.setAttribute("role", "button");
   div.setAttribute("tabindex", "0");
   div.setAttribute("aria-haspopup", "dialog");
-  div.setAttribute("aria-label", `${card.rotulo}: ${fmtN(total)}. Abrir detalhamento`);
-  div.innerHTML = `<div class="card-content"><div class="stat-label">${card.rotulo}</div><div class="stat-number">${fmtN(total)}</div></div>
+  div.setAttribute("aria-label", card.semTotal ? `${card.rotulo}: abrir detalhamento por modalidade` : `${card.rotulo}: ${fmtN(total)}. Abrir detalhamento`);
+  div.innerHTML = `<div class="card-content"><div class="stat-label">${card.rotulo}</div><div class="stat-number">${card.semTotal ? "Detalhar" : fmtN(total)}</div></div>
     <div class="stat-tooltip" role="tooltip">${montarTooltip(card, linhas)}</div>`;
   return div;
 }
