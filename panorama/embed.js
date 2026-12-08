@@ -171,18 +171,32 @@ const CARDS = [
   },
   {
     chave: "eapp", rotulo: "eAPP", valorCampo: "eapp_total_pago",
-    desc: "As eAPP garantem cuidado integral às pessoas privadas de liberdade nas unidades prisionais — atendimentos clínicos, acompanhamento de condições crônicas e ações preventivas — assegurando equidade e universalidade do SUS.",
+    desc: "As eAPP garantem cuidado integral às pessoas privadas de liberdade nas unidades prisionais — atendimentos clínicos, acompanhamento de condições crônicas e ações preventivas — assegurando equidade e universalidade do SUS. Quantitativos e valores agrupados por modalidade (Ampliada, Essencial, Complementar psicossocial/compartilhada) e esfera de gestão.",
     tooltip: [
-      ["titulo", "eAPP Municipal"], ["Equipes pagas", "eapp_mun_paga", "n"], ["Custeio", "eapp_mun_custeio", "r"], ["Qualidade", "eapp_mun_qualidade", "r"], ["Implantação", "eapp_mun_implantacao", "r"],
-      ["titulo", "eAPP Estadual"], ["Equipes pagas", "eapp_est_paga", "n"], ["Custeio", "eapp_est_custeio", "r"], ["Qualidade", "eapp_est_qualidade", "r"], ["Implantação", "eapp_est_implantacao", "r"],
-      ["titulo", "Total geral"], ["eAPP 6h", "eapp_prisional_6h", "n"], ["eAPP 20h", "eapp_prisional_20h", "n"], ["eAPP 30h", "eapp_prisional_30h", "n"], ["Total equipes", "eapp_total_pago", "n"],
+      ["Não custeado", "eapp_naocusteado", "n"],
+      ["titulo", "Ampliada"],
+      ["Municipal — Pago", "eapp_amp_mun_pago", "n"], ["Municipal — Custeio", "eapp_amp_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_amp_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_amp_est_pago", "n"], ["Estadual — Custeio", "eapp_amp_est_custeio", "r"], ["Estadual — Qualidade", "eapp_amp_est_qualidade", "r"],
+      ["titulo", "Essencial"],
+      ["Municipal — Pago", "eapp_ess_mun_pago", "n"], ["Municipal — Custeio", "eapp_ess_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_ess_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_ess_est_pago", "n"], ["Estadual — Custeio", "eapp_ess_est_custeio", "r"], ["Estadual — Qualidade", "eapp_ess_est_qualidade", "r"],
+      ["titulo", "Complementar psicossocial / compartilhada"],
+      ["Municipal — Pago", "eapp_comp_mun_pago", "n"], ["Municipal — Custeio", "eapp_comp_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_comp_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_comp_est_pago", "n"], ["Estadual — Custeio", "eapp_comp_est_custeio", "r"], ["Estadual — Qualidade", "eapp_comp_est_qualidade", "r"],
       ["total", "Valor total", "eapp_valor_total", "r"],
     ],
     detalhe: [
-      ["Municipal — Credenciada", "eapp_mun_credenciada", "n"], ["Municipal — Paga", "eapp_mun_paga", "n"], ["Municipal — Total", "eapp_total_mun", "n"],
-      ["Estadual — Credenciada", "eapp_est_credenciada", "n"], ["Estadual — Paga", "eapp_est_paga", "n"], ["Estadual — Total", "eapp_total_est", "n"],
-      ["eAPP 6h", "eapp_prisional_6h", "n"], ["eAPP 20h", "eapp_prisional_20h", "n"], ["eAPP 30h", "eapp_prisional_30h", "n"],
-      ["Total de equipes pagas", "eapp_total_pago", "n"], ["Valor Total", "eapp_valor_total", "r"],
+      ["Não custeado", "eapp_naocusteado", "n"],
+      ["titulo", "Ampliada"],
+      ["Municipal — Pago", "eapp_amp_mun_pago", "n"], ["Municipal — Custeio", "eapp_amp_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_amp_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_amp_est_pago", "n"], ["Estadual — Custeio", "eapp_amp_est_custeio", "r"], ["Estadual — Qualidade", "eapp_amp_est_qualidade", "r"],
+      ["titulo", "Essencial"],
+      ["Municipal — Pago", "eapp_ess_mun_pago", "n"], ["Municipal — Custeio", "eapp_ess_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_ess_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_ess_est_pago", "n"], ["Estadual — Custeio", "eapp_ess_est_custeio", "r"], ["Estadual — Qualidade", "eapp_ess_est_qualidade", "r"],
+      ["titulo", "Complementar psicossocial / compartilhada"],
+      ["Municipal — Pago", "eapp_comp_mun_pago", "n"], ["Municipal — Custeio", "eapp_comp_mun_custeio", "r"], ["Municipal — Qualidade", "eapp_comp_mun_qualidade", "r"],
+      ["Estadual — Pago", "eapp_comp_est_pago", "n"], ["Estadual — Custeio", "eapp_comp_est_custeio", "r"], ["Estadual — Qualidade", "eapp_comp_est_qualidade", "r"],
+      ["Valor Total", "eapp_valor_total", "r"],
     ],
   },
   {
@@ -517,15 +531,6 @@ async function iniciar() {
       ["Qualidade 20h", "eap_qualidade_20h", "r"], ["Qualidade 30h", "eap_qualidade_30h", "r"]);
     cardEap.desc += " Equidade e Qualidade detalhadas por carga horária; Vínculo apresentado somente pelo total oficial.";
   }
-  if (json.metadata.eapp_modelo === "integral") {
-    const cardEapp = CARDS.find(card => card.chave === "eapp");
-    cardEapp.detalhe = json.metadata.eapp_campos;
-    cardEapp.colunasTabela = ["Modalidade / campo", "Quantidade ou valor"];
-    cardEapp.semTotal = true;
-    cardEapp.tooltip = [["total", "Pagamento total", "eapp_valor_total", "r"]];
-    cardEapp.desc += " Os quantitativos são apresentados por modalidade e esfera de gestão, sem soma geral de equipes.";
-  }
-
   raiz.getElementById("txt-parcela").textContent = json.metadata.parcela || "—";
 
   popularFiltrosDinamicos();
